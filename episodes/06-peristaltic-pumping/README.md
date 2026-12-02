@@ -116,7 +116,7 @@ to 256 × 40, steady to about 1e-6.
 - flux through a fixed section over one period from the interpolated field: Θ within 1e-6, 4e-6, 5e-6 of the solver;
 - gate flow from the field against the exact formula, 12 times per wave: within 1e-6;
 - mean drift of the video tracers: 0.5 % above Θ (+0.52 %, +0.50 %, +0.46 %), because they start 0.5 % away from the
-  wall, where the fluid is slowest; 20,000 tracers placed uniformly in area give 0.5 % below (`fields.json`).
+  wall, where the fluid is slowest; 20,000 tracers placed at random, uniformly in area, give 0.53 %, 0.55 % and 0.08 % below (`fields.json`).
 
 ## Reproduce
 
