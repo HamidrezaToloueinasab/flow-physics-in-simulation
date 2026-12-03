@@ -32,6 +32,7 @@ and a write-up that compares the numbers with published experiments and benchmar
 | 04 | **Heated from the side, air never rests.** Natural convection in a square cavity at Ra = 10³–10⁶ | Thermal lattice Boltzmann (D2Q9 + D2Q5, TRT), Python + Numba | Mean Nu and peak velocities within 0.6 % of de Vahl Davis, and within 0.06 % of Le Quéré at Ra = 10⁶ | [`episodes/04-cavity`](episodes/04-cavity) |
 | 05 | **Why do clouds roll into waves?** Kelvin–Helmholtz billows in a stratified shear layer at Ri = 0, 0.15 and 0.30 | Fourier pseudo-spectral (2D Boussinesq), Python + Numba | Growth rates within 4 parts per million of linear theory; billow strength within 0.02 % on a 1.5× finer grid | [`episodes/05-kelvin-helmholtz`](episodes/05-kelvin-helmholtz) |
 | 06 | **How does a squeeze pump a fluid?** Peristaltic pumping in a 2D channel at squeeze depths 0.3, 0.7 and 0.95: forward and backward flow, reflux and trapping | Stokes flow in the wave frame, Fourier–Chebyshev spectral, Python | Gap to long-wave theory falls 4× per doubling of wavelength; trapping onset 0.60552 (theory 0.60555) | [`episodes/06-peristaltic-pumping`](episodes/06-peristaltic-pumping) |
+| 07 | **Why does your simulation smear sharp fronts?** Numerical diffusion: a slotted disk carried once around by upwind, Lax–Wendroff, flux-limited (van Leer, superbee) and WENO5 schemes | Finite-volume advection (TVD limiters, WENO5 + SSP-RK3), Python | Upwind spreads a Gaussian exactly as D = uΔx(1 − C)/2 (to 4e-13); measured orders 0.99, 2.00, ≈ 2 and 5.00 | [`episodes/07-numerical-diffusion`](episodes/07-numerical-diffusion) |
 
 New episodes are added as the series continues. Topics in preparation include lid-driven cavity flow,
 microchannel heat sinks with nanofluids and blood flow through a narrowed artery.
@@ -59,7 +60,8 @@ flow-physics-in-simulation/
 │   ├── 03-rayleigh-benard/
 │   ├── 04-cavity/
 │   ├── 05-kelvin-helmholtz/
-│   └── 06-peristaltic-pumping/
+│   ├── 06-peristaltic-pumping/
+│   └── 07-numerical-diffusion/
 ├── style/                     shared figure style: colours, typography (bundled OFL fonts) and the HT logo
 ├── requirements.txt
 ├── CITATION.cff
