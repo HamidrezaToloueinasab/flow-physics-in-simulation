@@ -1,0 +1,21 @@
+{
+ "N": 128,
+ "Re": 150.0,
+ "alpha": 3.76,
+ "A": 0.6,
+ "s": 0.5,
+ "carreau": false,
+ "Cu": 0.0,
+ "U_phys": 0.1,
+ "D_mm": 5.0,
+ "nu": 0.021333333333333336,
+ "period_steps": 85331,
+ "beats": 5,
+ "seconds": 1364.6669659614563,
+ "mass_downstream_over_inlet_lastbeat": 1.0002219202479583,
+ "wss_max_last": 0.6798060019527015,
+ "wss_max_prev": 0.6797966913175217,
+ "wss_min_last": -0.043126457558897865,
+ "wss_min_prev": -0.04305090794318721,
+ "wss_unit_Pa": 10.500000000000002
+}
