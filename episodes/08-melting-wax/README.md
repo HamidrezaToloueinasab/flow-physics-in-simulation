@@ -25,6 +25,8 @@ diffusivity of the melt and H the size of the block.
   and y = 0.5, point along the local velocity.
 - **Colour:** melt temperature from the melting point (dark violet) to the hot wall (pale gold), with soft relief
   shading and a glow on the hottest melt; the solid wax is dark blue with a fixed texture; the melt front glows gold.
+- **Type:** labels in Jost, notes in Fraunces Text italic, equations and numbers in Computer Modern (matplotlib
+  mathtext).
 - **Chart:** melted share of the block against time for both cases.
 
 | Fo | Melted, with flow (256²) | Melted, conduction only | Hot-wall Nu, with flow | Hot-wall Nu, conduction only |

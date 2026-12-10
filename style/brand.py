@@ -1,6 +1,6 @@
 """Shared visual style for all episodes: colours, typography and logo placement.
 
-Fonts: Fraunces (display serif) and Inter (sans), both SIL Open Font License, bundled in ./fonts.
+Fonts: Fraunces (display serif), Inter and Jost (sans), all SIL Open Font License, bundled in ./fonts.
 If a font is unavailable, matplotlib falls back to the next family in each list.
 """
 from pathlib import Path

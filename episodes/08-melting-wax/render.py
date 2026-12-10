@@ -45,6 +45,11 @@ from style.logo import draw_badge, draw_mark, logo_axes  # noqa: E402
 from melt_lbm import neumann_lambda                   # noqa: E402
 
 L = 0.06
+# Typography for everything except the title and subtitle: labels, emphasised labels, muted notes, and a size
+# factor that evens out x-heights between families.
+_FB = FONT['sans'][1:]
+TYPE = dict(label=['Jost Medium'] + _FB, strong=['Jost SemiBold'] + _FB, note=['Fraunces Text Italic'] + _FB,
+            scale=1.08, lead=0.82, math='cm')                 # numbers and equations: Computer Modern
 TITLE = ('Why does flow ', 'speed up melting?')
 UP = 3                                                # display upsampling of the 128 x 128 frames
 
@@ -196,7 +201,7 @@ class Cavity:
         fig.add_artist(FancyBboxPatch((x + w + 0.002, y + 0.004), bw, h - 0.008, transform=fig.transFigure,
                                       boxstyle='round,pad=0,rounding_size=0.004', fc=st['cold'], ec='none', zorder=3))
         if labels:
-            lab = dict(fontsize=11, fontfamily=FONT['sans_semi'], rotation=90, va='center', ha='center')
+            lab = dict(fontsize=11, fontfamily=TYPE['strong'], rotation=90, va='center', ha='center')
             fig.text(x - 0.046, y + h / 2, spaced('HOT WALL'), color=st['hot'], **lab)
             fig.text(x + w + 0.026, y + h / 2, spaced('MELTING POINT'), color=st['cold'], **lab)
         self.front = self.lines = self.arrows = None
@@ -286,17 +291,17 @@ class Chart:
         ax = self.ax = fig.add_axes(rect)
         ax.set_facecolor(st['page'])
         ax.set_xlim(0, 2.0); ax.set_ylim(0, 1.0)
-        ax.set_yticks([0, 0.5, 1]); ax.set_yticklabels(['0 %', '50 %', '100 %'])
-        ax.set_xticks([0, 0.5, 1, 1.5, 2])
+        ax.set_yticks([0, 0.5, 1]); ax.set_yticklabels([r'$0\,\%$', r'$50\,\%$', r'$100\,\%$'])
+        ax.set_xticks([0, 0.5, 1, 1.5, 2]); ax.set_xticklabels([f'${v:.1f}$' for v in (0, 0.5, 1, 1.5, 2)])
         ax.tick_params(labelsize=fs - 0.5, colors=st['text'], length=0, pad=6)
         for lab in ax.get_xticklabels() + ax.get_yticklabels():
-            lab.set_fontfamily(FONT['sans_med'])
+            lab.set_fontfamily(TYPE['label'])
         for nm, sp in ax.spines.items():
             sp.set_visible(nm == 'bottom'); sp.set_color(st['frame'])
         for yy in (0.5, 1.0):
             ax.axhline(yy, color=st['frame'], lw=0.8, zorder=0)
-        ax.set_xlabel('Time,  Fo = κt / H²', fontsize=fs, color=st['text'], fontfamily=FONT['sans_med'], labelpad=6)
-        ax.set_ylabel('Melted share', fontsize=fs, color=st['text'], fontfamily=FONT['sans_med'], labelpad=8)
+        ax.set_xlabel(r'Time,  $\mathrm{Fo} = \kappa t\,/\,H^2$', fontsize=fs, color=st['text'], fontfamily=TYPE['label'], labelpad=6)
+        ax.set_ylabel('Melted share', fontsize=fs, color=st['text'], fontfamily=TYPE['label'], labelpad=8)
         F = np.linspace(0, 2, 400)
         self.Fc = F
         self.cc = np.array([D.liquid_cond(f) for f in F])
@@ -310,23 +315,23 @@ class Chart:
         self.d_conv, = ax.plot([], [], 'o', ms=9, color=st['conv'], mec=st['page'], mew=1.6)
         self.d_cond, = ax.plot([], [], 'o', ms=9, color=st['cond'], mec=st['page'], mew=1.6)
         ax.text(1.03, D.liquid(2.0), 'with flow\nin the melt', transform=ax.get_yaxis_transform(), fontsize=fs + 0.5,
-                color=st['conv'], va='center', fontfamily=FONT['sans_semi'], linespacing=1.1)
+                color=st['conv'], va='center', fontfamily=TYPE['strong'], linespacing=1.1 * TYPE['lead'])
         ax.text(1.03, D.liquid_cond(2.0), 'conduction\nonly', transform=ax.get_yaxis_transform(), fontsize=fs + 0.5,
-                color=st['cond'], va='center', fontfamily=FONT['sans_semi'], linespacing=1.1)
+                color=st['cond'], va='center', fontfamily=TYPE['strong'], linespacing=1.1 * TYPE['lead'])
         self.f50 = (D.fo_at(0.5), D.fo_at(0.5, cond=True))
         self.marks = []
         for f50, c in zip(self.f50, (st['conv'], st['cond'])):
             v = ax.plot([f50, f50], [0, 0.5], color=c, lw=1.0, ls=':', visible=False)[0]
-            t = ax.text(f50, 0.05, f'Fo {f50:.2f}', ha='center', va='bottom', fontsize=fs - 1, color=c,
-                        fontfamily=FONT['sans_semi'],
+            t = ax.text(f50, 0.05, rf'$\mathrm{{Fo}} = {f50:.2f}$', ha='center', va='bottom', fontsize=fs - 1, color=c,
+                        fontfamily=TYPE['strong'],
                         bbox=dict(boxstyle='round,pad=0.25', fc=st['page'], ec='none'), visible=False)
             self.marks.append((f50, v, t))
         r = self.f50[1] / self.f50[0]
         self.ratio = ax.annotate('', xy=(self.f50[1], 0.5), xytext=(self.f50[0], 0.5),
                                  arrowprops=dict(arrowstyle='<->', color=st['ink'], lw=1.3, shrinkA=6, shrinkB=6),
                                  visible=False)
-        self.ratio_t = ax.text(1.97, 0.31, f'half melted\n{r:.1f}× sooner with flow', ha='right', va='center',
-                               fontsize=fs + 0.5, color=st['ink'], fontfamily=FONT['sans_semi'], linespacing=1.2,
+        self.ratio_t = ax.text(1.97, 0.31, 'half melted\n' + rf'${r:.1f}{{\times}}$ sooner with flow', ha='right', va='center',
+                               fontsize=fs + 0.5, color=st['ink'], fontfamily=TYPE['strong'], linespacing=1.2 * TYPE['lead'],
                                visible=False)
 
     def update(self, k):
@@ -350,8 +355,11 @@ class Chart:
 
 
 def header(fig, st, sub):
-    fig.text(L, 0.940, spaced('FLOW PHYSICS IN SIMULATION') + '   ·   ' + spaced('Nº 08'), color=COPPER,
-             fontsize=12.5, fontfamily=FONT['sans_semi'])
+    n0, fs = len(fig.texts), 12.5 * TYPE['scale']                      # number set apart, in the equation font
+    rich(fig, L, 0.940, [(spaced('FLOW PHYSICS IN SIMULATION') + '   ·   ' + spaced('Nº') + '  ', TYPE['strong'], fs,
+                          COPPER), (r'$\mathbf{08}$', TYPE['strong'], fs * 1.08, COPPER)])
+    for t in fig.texts[n0:]:
+        t._noscale = True
     rich(fig, L, 0.872, [(TITLE[0], FONT['display'], SIZE['title'], st['ink']),
                          (TITLE[1], FONT['display_it'], SIZE['title'], COPPER)])
     fig.text(L, 0.832, sub, color=st['muted'], fontsize=SIZE['sub'], fontfamily=FONT['serif_it'])
@@ -363,9 +371,9 @@ def footer(fig, st):
     fig.add_artist(plt.Line2D([L, 1 - L], [0.042, 0.042], color=st['frame'], lw=1))
     mh = 0.024; mw = mh * 1.66 / 1.18
     draw_mark(logo_axes(fig, [L, 0.010, mw, mh], kind='mark'), lw=0.45, light=st['dark'])
-    fig.text(L + mw + 0.010, 0.016, AUTHOR, color=st['ink'], fontsize=13, fontfamily=FONT['sans_semi'])
-    fig.text(1 - L, 0.016, '2D lattice Boltzmann with phase change, Python', color=st['muted'], fontsize=12.5,
-             ha='right', fontfamily=FONT['sans_med'])
+    fig.text(L + mw + 0.010, 0.016, AUTHOR, color=st['ink'], fontsize=13, fontfamily=TYPE['strong'])
+    fig.text(1 - L, 0.016, r'$\mathrm{2D}$ lattice Boltzmann with phase change, Python', color=st['muted'], fontsize=12.5,
+             ha='right', fontfamily=TYPE['note'])
 
 
 def swatch(fig, x, y, w=0.040, h=0.022):
@@ -376,7 +384,7 @@ def swatch(fig, x, y, w=0.040, h=0.022):
 def key(fig, y, st, look, D):
     """One-row graphical legend: solid, front, melt temperature bar, flow direction."""
     fs = 12.5
-    tx = dict(fontsize=fs, color=st['text'], va='center', fontfamily=FONT['sans_med'])
+    tx = dict(fontsize=fs, color=st['text'], va='center', fontfamily=TYPE['label'])
     x = L
     s = swatch(fig, x, y)
     s.imshow(look.solid[:40, :80], extent=[0, 1, 0, 1], aspect='auto')
@@ -393,10 +401,10 @@ def key(fig, y, st, look, D):
     cax.imshow(look.melt_rgb(v), aspect='auto', extent=[0, 1, 0, 1])
     cax.set_axis_off()
     fig.text(x + w / 2, y + 0.022, 'melt temperature', ha='center', va='bottom', fontsize=fs, color=st['ink'],
-             fontfamily=FONT['sans_semi'])
-    fig.text(x, y - 0.020, 'melting point', fontsize=fs - 1.5, color=st['muted'], va='top', fontfamily=FONT['sans_med'])
+             fontfamily=TYPE['strong'])
+    fig.text(x, y - 0.020, 'melting point', fontsize=fs - 1.5, color=st['muted'], va='top', fontfamily=TYPE['note'])
     fig.text(x + w, y - 0.020, 'hot wall', fontsize=fs - 1.5, color=st['muted'], va='top', ha='right',
-             fontfamily=FONT['sans_med'])
+             fontfamily=TYPE['note'])
     x = L + 0.655
     s = swatch(fig, x, y)
     s.imshow(look.melt_rgb(np.full((4, 8), 0.65)), extent=[0, 1, 0, 1], aspect='auto')
@@ -405,24 +413,51 @@ def key(fig, y, st, look, D):
                             ec=st['arrow_edge'], lw=0.7))
     fig.text(x + 0.050, y + 0.008, 'flow direction', **tx)
     fig.text(x + 0.050, y - 0.016, 'closer lines: faster', fontsize=fs - 1.5, color=st['muted'], va='center',
-             fontfamily=FONT['sans_med'])
+             fontfamily=TYPE['note'])
 
 
 def panel_title(fig, st, x, y, title, desc, size=15, dsize=12.5):
-    tw = rich(fig, x, y, [(title, FONT['sans_semi'], size, st['ink'])])
+    n0, sc = len(fig.texts), TYPE['scale']                                # scaled here, so the gap is measured
+    tw = rich(fig, x, y, [(title, TYPE['strong'], size * sc, st['ink'])])
     if desc:
-        fig.text(x + tw + 0.010, y, desc, fontsize=dsize, color=st['muted'], va='baseline',
-                 fontfamily=FONT['sans_med'])
+        fig.text(x + tw + 0.010, y, desc, fontsize=dsize * sc, color=st['muted'], va='baseline',
+                 fontfamily=TYPE['note'])
+    for t in fig.texts[n0:]:
+        t._noscale = True
 
 
 def clock(fig, st, x, y):
-    t = fig.text(x, y, '', fontsize=17, color=st['ink'], ha='right', va='baseline', fontfamily=FONT['sans_semi'])
-    fig.text(x, y - 0.027, 'time in units of H²/κ, the time heat takes to cross the block', fontsize=11.5,
-             color=st['muted'], ha='right', va='baseline', fontfamily=FONT['sans_med'])
+    t = fig.text(x, y, '', fontsize=17, color=st['ink'], ha='right', va='baseline', fontfamily=TYPE['strong'])
+    fig.text(x, y - 0.027, r'time in units of $H^2/\kappa$, the time heat takes to cross the block', fontsize=11.5,
+             color=st['muted'], ha='right', va='baseline', fontfamily=TYPE['note'])
     return t
 
 
+MATH = {                                              # equation typefaces (matplotlib mathtext)
+    'stix': dict(fontset='stix'),                     # STIX: the Times-style face of journal equations (OFL, ships with matplotlib)
+    'cm': dict(fontset='cm'),                         # Computer Modern: the LaTeX default (ships with matplotlib)
+}
+
+
+def set_math():
+    plt.rcParams.update({f'mathtext.{k}': v for k, v in MATH[TYPE['math']].items()})
+
+
+def scale_type(fig):
+    """Multiply the size of every label set in the TYPE families by TYPE['scale'] (title and subtitle untouched)."""
+    if TYPE['scale'] == 1.0:
+        return
+    fams = {TYPE[k][0] for k in ('label', 'strong', 'note')}
+    texts = list(fig.texts)
+    for ax in fig.axes:
+        texts += ax.texts + ax.get_xticklabels() + ax.get_yticklabels() + [ax.xaxis.label, ax.yaxis.label]
+    for t in texts:
+        if not getattr(t, '_noscale', False) and t.get_fontfamily()[0] in fams:
+            t.set_fontsize(t.get_fontsize() * TYPE['scale'])
+
+
 def build(fig, D, st):
+    set_math()
     m = D.T.shape[1] * UP
     look = Look(st, m)
     header(fig, st, 'A block of wax heated from the left. Same block, same heating: conduction only, or with flow.')
@@ -437,12 +472,13 @@ def build(fig, D, st):
     ch = Chart(fig, [L + 0.095, 0.205, 0.60, 0.160], D, st)
     key(fig, 0.082, st, look, D)
     footer(fig, st)
+    scale_type(fig)
 
     def upd(k):
         for c in cs:
             c.update(k)
         ch.update(k)
-        t.set_text(f'Fo = κt / H² = {D.Fo[k]:.2f}')
+        t.set_text(rf'$\mathrm{{Fo}} = \kappa t\,/\,H^2 = {D.Fo[k]:.2f}$')
     return upd
 
 
