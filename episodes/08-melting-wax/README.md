@@ -21,7 +21,10 @@ diffusivity of the melt and H the size of the block.
   Neumann solution, s = 2λ√Fo with √π λ erf(λ) exp(λ²) = Ste (λ = 0.22002 at Ste = 0.1).
 - **Right, with flow in the melt:** the 2D simulation. Warm melt rises along the hot wall, runs along the top and
   sinks along the front as it cools, so the top melts first and the front tilts. Lines are streamfunction contours at
-  a fixed spacing: closer lines mean faster flow.
+  a fixed spacing (closer lines mean faster flow); arrowheads on every third line, where it crosses x = 0.3, x = 0.7
+  and y = 0.5, point along the local velocity.
+- **Colour:** melt temperature from the melting point (dark violet) to the hot wall (pale gold), with soft relief
+  shading and a glow on the hottest melt; the solid wax is dark blue with a fixed texture; the melt front glows gold.
 - **Chart:** melted share of the block against time for both cases.
 
 | Fo | Melted, with flow (256²) | Melted, conduction only | Hot-wall Nu, with flow | Hot-wall Nu, conduction only |
