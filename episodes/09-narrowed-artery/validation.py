@@ -19,7 +19,6 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt                       # noqa: E402
 import numpy as np                                    # noqa: E402
-from scipy.ndimage import gaussian_filter1d           # noqa: E402
 
 for up in Path(__file__).resolve().parents:           # shared style: the repository root holds style/
     if (up / 'style' / 'brand.py').exists():
@@ -65,6 +64,16 @@ def womersley_profiles(path, ny=32, Re=150.0, U=0.025, A=0.6, alpha=3.76, cycles
     return np.load(path)
 
 
+def share_backwards(w):
+    """Share of the beat with backward wall shear at each wall point, from frames spread evenly over one periodic beat;
+    the shear is taken linear between frames (same as render.back_share)."""
+    w0, w1 = w, np.roll(w, -1, axis=0)
+    both = (w0 < 0) & (w1 < 0)
+    cross = (w0 < 0) != (w1 < 0)
+    part = np.where(cross, np.abs(np.where(w0 < 0, w0, w1)) / (np.abs(w0) + np.abs(w1) + 1e-30), 0.0)
+    return (both + part).mean(0)
+
+
 def wall_summary(run):
     """Per run, along the lower wall (x in D from the throat): share of the last beat with backward wall shear and the
     beat-averaged wall shear magnitude in Pa. Built from the pulse_*.npz frames when present, cached as JSON."""
@@ -76,7 +85,7 @@ def wall_summary(run):
         d = np.load(f)
         n = len(d['y'])
         w = d['wss'][:, 0].astype(float) * 10.5                    # rho U^2 = 10.5 Pa (D = 5 mm, U = 0.1 m/s)
-        res[f.stem[6:]] = dict(x=np.round(d['xw'] + 0.5 / n, 5).tolist(), back_share=np.round((w < 0).mean(0), 5).tolist(),
+        res[f.stem[6:]] = dict(x=np.round(d['xw'] + 0.5 / n, 5).tolist(), back_share=np.round(share_backwards(w), 5).tolist(),
                                tawss_Pa=np.round(np.abs(w).mean(0), 5).tolist())
     out.write_text(json.dumps(res))
     return res
@@ -154,9 +163,9 @@ def main():
     ax = fig.add_axes([0.10, 0.075, 0.66, 0.33])
     for N, col, lw in ((64, '#bae6fd', 1.6), (96, '#7dd3fc', 1.8), (128, NEWT, 2.4)):
         x, b = back_share(ws, f'newtonian_N{N}')
-        ax.plot(x, gaussian_filter1d(b, 1.5), color=col, lw=lw)
+        ax.plot(x, b, color=col, lw=lw)
     x, b = back_share(ws, 'carreau_N128')
-    ax.plot(x, gaussian_filter1d(b, 1.5), color=CARR, lw=2.4)
+    ax.plot(x, b, color=CARR, lw=2.4)
     ax.set_xlim(-1.5, 12); ax.set_ylim(0, 1.0)
     ax.set_yticks([0, 0.25, 0.5, 0.75, 1]); ax.set_yticklabels(['0 %', '25 %', '50 %', '75 %', '100 %'])
     ax.set_xlabel('Distance behind the narrowest point, in vessel widths D', fontsize=11)

@@ -22,10 +22,14 @@ D = 5 mm, mean speed 0.1 m/s, 72 beats per minute.
   from 1.05 to 16 times μ∞: thick where the blood moves slowly, thin in the jet.
 - **Flow:** colour is the speed, from still (dark violet) to 3.6 times the mean speed (pale gold), with soft relief
   shading and a glow on the jet. Lines are streamfunction contours at a fixed spacing of 0.06 U D (closer lines mean
-  faster flow), plus three levels inside each recirculation zone; arrowheads point along the local velocity.
+  faster flow), plus five fixed levels inside each recirculation zone, drawn brighter with a soft glow; arrowheads point along the
+  local velocity, on both legs of each loop. The streamfunction is smoothed over about one cell and upsampled 3×
+  (cubic) before contouring.
 - **Vessel wall:** fixed texture; its edge is coloured by the local wall shear stress, blue forwards, pink backwards.
 - **Clock:** the inflow over one beat, U (1 + 0.6 cos ωt), with the current moment.
-- **Chart:** for each point on the lower wall, the share of the beat during which the wall shear points backwards.
+- **Chart:** for each point on the lower wall, the share of the beat during which the wall shear points backwards
+  (wall shear taken linear between the 96 frames of the beat), with the points where it drops below a quarter of
+  the beat. Crisp lines over a soft gradient fill.
 - **Type:** labels in Jost, notes in Fraunces Text italic, equations and numbers in Computer Modern.
 
 Why the flow turns back: through the throat the blood speeds up into a jet. Behind it the vessel widens, the flow slows
@@ -37,9 +41,9 @@ the recirculation zones grow.
 
 | | simple fluid | shear-thinning |
 |---|:--:|:--:|
-| backward wall shear during ≥ ¼ of the beat | 0.38 – 5.07 D | 0.41 – 2.63 D |
+| backward wall shear during ≥ ¼ of the beat | 0.38 – 4.89 D | 0.41 – 2.63 D |
 | largest share of the beat with backward shear | 81 % (at 0.7 D) | 73 % (at 0.7 D) |
-| share of the beat with backward shear, 10 D and 20 D downstream | 13.5 %, 12.5 % | 0, 0 |
+| share of the beat with backward shear, 10 D and 20 D downstream | 13.3 %, 11.9 % | 0, 0 |
 | last point with any backward shear | end of the domain (25 D) | 3.59 D |
 | beat-averaged wall shear at the throat | 3.01 Pa | 3.30 Pa |
 | beat-averaged wall shear far upstream | 0.42 Pa | 0.58 Pa |
@@ -53,7 +57,7 @@ reverses at the wall at this amplitude (minimum 0.63 μU/D).
 ## Why it matters
 
 - Where a model predicts low, back-and-forth wall shear is where it predicts disease risk. In this case the
-  constant-viscosity model puts that zone about twice as far downstream.
+  constant-viscosity model stretches that zone nearly twice as far downstream.
 - The choice of blood model has a visible effect at artery scale, not only in small vessels. Cho & Kensey (1991) also
   found higher wall shear with non-Newtonian blood in regions of recirculation.
 
@@ -93,7 +97,7 @@ reverses at the wall at this amplitude (minimum 0.63 μU/D).
    |---|:--:|:--:|:--:|:--:|
    | beat-averaged wall shear at the throat, Pa | 2.967 | 3.002 | 3.011 | 0.3 % |
    | peak of the beat-averaged wall shear, Pa | 3.894 | 3.782 | 3.734 | 3.2 % |
-   | backward shear ≥ ¼ beat, from – to, D | 0.38 – 5.12 | 0.38 – 5.13 | 0.38 – 5.07 | |
+   | backward shear ≥ ¼ beat, from – to, D | 0.38 – 4.91 | 0.38 – 4.90 | 0.38 – 4.89 | |
    | beat-averaged wall shear far upstream, Pa | 0.421 | 0.420 | 0.419 | |
 
    The far-upstream value matches the steady Poiseuille wall shear 6μU/D = 0.420 Pa. The peak *instantaneous* wall

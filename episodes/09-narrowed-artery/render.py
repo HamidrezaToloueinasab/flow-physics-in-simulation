@@ -27,7 +27,7 @@ import matplotlib.pyplot as plt                       # noqa: E402
 import numpy as np                                    # noqa: E402
 from matplotlib.collections import LineCollection, PolyCollection  # noqa: E402
 from matplotlib.colors import LightSource, LinearSegmentedColormap, PowerNorm, to_rgb  # noqa: E402
-from scipy.ndimage import gaussian_filter, map_coordinates  # noqa: E402
+from scipy.ndimage import gaussian_filter, map_coordinates, zoom  # noqa: E402
 
 for up in Path(__file__).resolve().parents:           # shared style: the repository root holds style/
     if (up / 'style' / 'brand.py').exists():
@@ -59,7 +59,8 @@ STYLES = {
                      fwd='#a5f3fc', back='#ff4d8d', newt='#38bdf8', carr='#fb923c', shade=0.5, bloom=0.5),
     'ember': dict(DARK_PAGE, flow=['#14061f', '#4a1460', '#9b2763', '#e2583a', '#fbb040', '#fff1b0'],
                   tissue='#22324d', grain=0.16, line='#f8fafc', line_alpha=0.6, arrow='#ffffff', arrow_edge='#14061f',
-                  fwd='#7dd3fc', back='#ff4d8d', newt='#7dd3fc', carr='#fbbf24', shade=0.5, bloom=0.55),
+                  rec='#e0f2fe', rec_glow='#38bdf8',
+                  fwd='#7dd3fc', back='#ff4d8d', newt='#38bdf8', carr='#fbbf24', shade=0.5, bloom=0.55),
     'aurora': dict(DARK_PAGE, flow=['#060b26', '#1b1d5e', '#4b2a99', '#9b3fc0', '#f07cc0', '#ffe4f2'],
                    tissue='#1f2a44', grain=0.16, line='#f8fafc', line_alpha=0.6, arrow='#ffffff', arrow_edge='#060b26',
                    fwd='#67e8f9', back='#fde047', newt='#67e8f9', carr='#f472b6', shade=0.5, bloom=0.5),
@@ -90,7 +91,7 @@ class Case:
         self.wss = f['wss'][:, :, j0:j1].astype(float) * PA_PER_UNIT
         allw = f['wss'][:, 0].astype(float)
         self.xw_all = xw
-        self.back = (allw < 0).mean(0)                                         # share of the beat, lower wall
+        self.back = back_share(allw)                                           # share of the beat, lower wall
         Q = np.cumsum(self.ux, axis=2)[..., -1:] / N
         self.phi = (np.cumsum(self.ux, axis=2) - 0.5 * self.ux) / N / np.maximum(Q, 1e-6)   # 0 lower wall, 1 upper
         self.Q = Q[..., 0].mean(1)
@@ -151,8 +152,15 @@ def shadow(fig, rect, page_dark, spread=0.014, dy=0.006):
 
 
 class Vessel:
-    """One stretch of the narrowed channel: flow image, flow paths with arrows, wall edges coloured by wall shear."""
-    LEVELS = 0.06                                      # streamfunction spacing, in units of U D
+    """One stretch of the narrowed channel: flow image, flow paths with arrows, wall edges coloured by wall shear.
+
+    Flow paths are contours of the streamfunction. Bulk paths: psi measured from the lower wall and divided by the
+    local flow rate, at a fixed spacing in units of U D. Recirculation paths: psi from the nearer wall at fixed
+    negative levels (shares of the deepest value over the beat in either run). The streamfunction is smoothed over
+    about one cell and upsampled 3x (cubic) before contouring, so the lines are smooth at display resolution."""
+    LEVELS = 0.06                                      # bulk spacing, in units of U D
+    REC = np.array([0.05, 0.2, 0.4, 0.6, 0.82])        # recirculation levels, shares of the deepest psi
+    UPS = 3
 
     def __init__(self, fig, rect, C, st, look, psi_ref):
         self.C, self.st, self.look = C, st, look
@@ -175,8 +183,15 @@ class Vessel:
                                 capstyle='round')
             ax.add_collection(lc)
             self.edges.append((lc, xs))
-        self.psi_ref = psi_ref
-        self.lines = self.arrows = None
+        self.psi_ref = abs(psi_ref)
+        u = self.UPS
+        self.xu = np.linspace(C.x[0], C.x[-1], u * len(C.x))
+        self.yu = np.linspace(C.y[0], C.y[-1], u * len(C.y))
+        Xu, Yu = np.meshgrid(self.xu, self.yu)
+        ylu = wall_y(Xu)
+        self.inside = (Yu > ylu - 0.5 / N) & (Yu < 1 - ylu + 0.5 / N)
+        self.lower = Yu < 0.5
+        self.artists = []
 
     def edge_colors(self, tau):
         """Forward shear: pale to bright 'fwd'; backward: 'back', fully lit from -0.05 Pa."""
@@ -188,47 +203,85 @@ class Vessel:
         c = (1 - cb) * c + cb * b
         return np.c_[np.clip(c, 0, 1), np.ones(len(tau))]
 
+    def fields(self, k):
+        """Smoothed, upsampled streamfunctions (rows = y): from the lower wall, from the upper wall, and the bulk
+        share psi / Q."""
+        ux = self.C.ux[k].astype(np.float64)
+        dy = 1.0 / N
+        lo = np.cumsum(ux, axis=1) * dy - 0.5 * ux * dy
+        hi = np.cumsum(ux[:, ::-1], axis=1)[:, ::-1] * dy - 0.5 * ux * dy
+        Q = lo[:, -1:] + 0.5 * ux[:, -1:] * dy
+        out = []
+        for f in (lo, hi, lo / np.maximum(Q, 1e-6)):
+            f = gaussian_filter(f, (1.5, 0.9), mode='nearest')
+            out.append(zoom(f, self.UPS, order=3).T)
+        return out
+
     def update(self, k):
-        C = self.C
+        C, st = self.C, self.st
         speed = np.hypot(C.ux[k], C.uy[k]).T
         self.im.set_data(self.look(speed, self.fluid))
         for w, (lc, xs) in enumerate(self.edges):
             tau = np.interp(xs, C.xw, C.wss[k, w])
             mid = 0.5 * (tau[:-1] + tau[1:])
             lc.set_color(self.edge_colors(mid))
-        for a in (self.lines, self.arrows):
-            if a is not None:
-                a.remove()
+        for a in self.artists:
+            a.remove()
+        self.artists = []
+        lo, hi, phi = self.fields(k)
         Q = C.Q[k]
-        bulk = np.arange(1, 30) * self.LEVELS / Q
-        bulk = bulk[bulk < 0.985]
-        rec = np.array([0.12, 0.4, 0.75]) * self.psi_ref / Q                  # inside the recirculation zones
-        lv = np.unique(np.r_[rec, bulk, 1 - rec[::-1]])
-        phi = C.phi[k].T
-        self.lines = self.ax.contour(C.x, C.y, phi, levels=lv, colors=[self.st['line']], linewidths=0.85,
-                                     alpha=self.st['line_alpha'], linestyles='solid')
-        self.lines.set_path_effects([pe.Stroke(linewidth=2.2, foreground=self.st['arrow_edge'], alpha=0.25),
-                                     pe.Normal()])
-        self.arrows = self.add_arrows(k, len(rec))
+        bulk = np.arange(1, 40) * self.LEVELS / Q
+        bulk = bulk[(bulk > 0.02) & (bulk < 0.98)]
+        bl = self.ax.contour(self.xu, self.yu, np.where(self.inside, phi, np.nan), levels=bulk, colors=[st['line']],
+                             linewidths=0.8, linestyles='solid', alpha=st['line_alpha'], antialiased=True)
+        bl.set_path_effects([pe.Stroke(linewidth=2.0, foreground=st['arrow_edge'], alpha=0.22), pe.Normal()])
+        self.artists.append(bl)
+        rl = -self.REC[::-1] * self.psi_ref
+        recs = []
+        for field, half in ((lo, self.lower), (hi, ~self.lower)):
+            f = np.where(self.inside & half, field, np.nan)
+            if np.nanmin(f) < rl[-1]:
+                cs = self.ax.contour(self.xu, self.yu, f, levels=rl, colors=[st['rec']], linewidths=1.05,
+                                     linestyles='solid', alpha=0.95, antialiased=True, zorder=4)
+                cs.set_path_effects([pe.Stroke(linewidth=4.0, foreground=st['rec_glow'], alpha=0.16),
+                                     pe.Stroke(linewidth=2.2, foreground=st['rec_glow'], alpha=0.28), pe.Normal()])
+                self.artists.append(cs)
+                recs.append(cs)
+        arr = self.add_arrows(k, bl, recs)
+        if arr is not None:
+            self.artists.append(arr)
 
-    def add_arrows(self, k, nrec):
-        """Arrowheads where flow paths cross fixed stations (bulk lines every other level; all recirculation lines)."""
+    def add_arrows(self, k, bl, recs):
+        """Bulk paths: every other line, where it crosses staggered fixed stations. Recirculation loops: on alternate
+        levels, halfway along each loop (or at 0.3 / 0.7 of its length), one on the forward and one on the return leg."""
         C = self.C
         pts = []
-        levels = np.asarray(self.lines.levels)
-        nl = len(levels)
-        for i, path in enumerate(self.lines.get_paths()):
-            is_rec = i < nrec or i >= nl - nrec
-            if not is_rec and i % 2:
+        for i, path in enumerate(bl.get_paths()):
+            if i % 2:
                 continue
-            off = 0.0 if is_rec else 0.45 * ((i // 2) % 3)                   # staggered, so arrows do not stack
-            stations = (0.62, 1.32, 2.02, 2.72) if is_rec else tuple(c + off for c in (-1.18, 2.12, 4.32))
+            off = 0.45 * ((i // 2) % 3)
             for poly in polylines(path):
                 if len(poly) < 6:
                     continue
-                for c0 in stations:
+                for c0 in (-1.18 + off, 2.12 + off, 4.32 + off):
                     sx = poly[:, 0] - c0
                     for j in np.nonzero(np.sign(sx[:-1]) * np.sign(sx[1:]) < 0)[0]:
+                        t = sx[j] / (sx[j] - sx[j + 1])
+                        q = poly[j] + t * (poly[j + 1] - poly[j])
+                        if all(np.hypot(*(q - r)) > 0.06 for r in pts):
+                            pts.append(q)
+        for cs in recs:
+            paths = cs.get_paths()
+            for i, path in enumerate(paths):
+                if (len(paths) - 1 - i) % 2:                    # alternate levels, starting with the outermost
+                    continue
+                frac = (0.5, 0.3, 0.7)[((len(paths) - 1 - i) // 2) % 3]
+                for poly in polylines(path):
+                    if len(poly) < 8 or np.ptp(poly[:, 0]) < 0.18:
+                        continue
+                    c0 = poly[:, 0].min() + frac * np.ptp(poly[:, 0]) + 0.0013
+                    sx = poly[:, 0] - c0
+                    for j in np.nonzero(np.sign(sx[:-1]) * np.sign(sx[1:]) < 0)[0]:  # both legs of the loop
                         t = sx[j] / (sx[j] - sx[j + 1])
                         q = poly[j] + t * (poly[j + 1] - poly[j])
                         if all(np.hypot(*(q - r)) > 0.06 for r in pts):
@@ -237,49 +290,80 @@ class Vessel:
             return None
         P = np.array(pts)
         ij = [(P[:, 0] - C.x[0]) * N, P[:, 1] * N - 0.5]
-        u = map_coordinates(C.ux[k], ij, order=1, mode='nearest')
-        v = map_coordinates(C.uy[k], ij, order=1, mode='nearest')
+        u = map_coordinates(C.ux[k].astype(float), ij, order=1, mode='nearest')
+        v = map_coordinates(C.uy[k].astype(float), ij, order=1, mode='nearest')
         sp = np.hypot(u, v)
         ok = sp > 1e-6
         if not ok.any():
             return None
         P, d = P[ok], np.c_[u[ok], v[ok]] / sp[ok, None]
         nrm = np.c_[-d[:, 1], d[:, 0]]
-        a, b, c = 0.075, 0.035, 0.040
-        tris = np.stack([P + a * d, P - b * d + c * nrm, P - 0.3 * b * d, P - b * d - c * nrm], axis=1)
-        pc = PolyCollection(tris, facecolors=self.st['arrow'], edgecolors=self.st['arrow_edge'], linewidths=0.6,
-                            zorder=7)
+        a, b, c = 0.072, 0.034, 0.030                                          # tip, back, half width (in D)
+        tris = np.stack([P + a * d, P - b * d + c * nrm, P - 0.25 * b * d, P - b * d - c * nrm], axis=1)
+        pc = PolyCollection(tris, facecolors=self.st['arrow'], edgecolors=self.st['arrow_edge'], linewidths=0.5,
+                            zorder=7, antialiased=True)
         self.ax.add_collection(pc)
         return pc
 
 
+def back_share(w):
+    """Share of the beat with backward wall shear at each wall point, from frames spread evenly over one periodic beat;
+    the shear is taken linear between frames, so the share is continuous rather than a count of frames."""
+    w0, w1 = w, np.roll(w, -1, axis=0)
+    both = (w0 < 0) & (w1 < 0)
+    cross = (w0 < 0) != (w1 < 0)
+    part = np.where(cross, np.abs(np.where(w0 < 0, w0, w1)) / (np.abs(w0) + np.abs(w1) + 1e-30), 0.0)
+    return (both + part).mean(0)
+
+
 class Chart:
-    """Share of the beat with backward wall shear along the lower wall, both models."""
+    """Share of the beat with backward wall shear along the lower wall, both models, with the quarter-beat reach."""
 
     def __init__(self, fig, rect, cases, st, fs=12.5):
         ax = self.ax = fig.add_axes(rect)
         ax.set_facecolor(st['page'])
         ax.set_xlim(X0, X1); ax.set_ylim(0, 1.0)
-        ax.set_yticks([0, 0.5, 1]); ax.set_yticklabels([r'$0\,\%$', r'$50\,\%$', r'$100\,\%$'])
+        ax.set_yticks([0, 0.25, 0.5, 0.75, 1]); ax.set_yticklabels([r'$0\,\%$', '', r'$50\,\%$', '', r'$100\,\%$'])
         ax.set_xticks(range(-1, 7)); ax.set_xticklabels([f'${v}$' for v in range(-1, 7)])
         ax.tick_params(labelsize=fs - 0.5, colors=st['text'], length=0, pad=6)
         for nm, sp in ax.spines.items():
             sp.set_visible(nm == 'bottom'); sp.set_color(st['frame'])
-        for yy in (0.5, 1.0):
-            ax.axhline(yy, color=st['frame'], lw=0.8, zorder=0)
+        for yy in (0.5, 0.75, 1.0):
+            ax.axhline(yy, color=st['frame'], lw=0.7, zorder=0)
+        ax.axhline(0.25, color=st['muted'], lw=0.9, ls=(0, (4, 3)), zorder=1)
+        ax.text(X0 + 0.06, 0.27, 'a quarter of the beat', fontsize=fs - 1.5, color=st['muted'], va='bottom',
+                fontfamily=TYPE['note'])
         ax.set_xlabel(r'Distance behind the narrowest point, in vessel widths $D$', fontsize=fs, color=st['text'],
                       fontfamily=TYPE['label'], labelpad=6)
-        for C, col, lab in ((cases[0], st['newt'], 'simple fluid'), (cases[1], st['carr'], 'shear-thinning')):
-            sel = (C.xw_all >= X0) & (C.xw_all <= X1)
-            x, b = C.xw_all[sel], gaussian_filter(C.back[sel], 1.5)
-            ax.fill_between(x, 0, b, color=col, alpha=0.08, lw=0)
-            ax.plot(x, b, color=col, lw=2.6, path_effects=glow(col, (8, 5)), solid_capstyle='round')
-            C.chart_end = b[-1]
-        ax.text(X1 - 0.08, max(cases[0].chart_end, 0.06) + 0.07, 'simple fluid', ha='right', va='bottom', fontsize=fs + 0.5,
-                color=st['newt'], fontfamily=TYPE['strong'])
-        ax.text(X1 - 0.08, 0.035, 'shear-thinning', ha='right', va='bottom', fontsize=fs + 0.5, color=st['carr'],
-                fontfamily=TYPE['strong'])
         ax.axvline(0, color=st['muted'], lw=0.8, ls=':', zorder=0)
+        for C, col, z, dy in ((cases[0], st['newt'], 3, 9), (cases[1], st['carr'], 4, -16)):
+            sel = (C.xw_all >= X0 - 0.05) & (C.xw_all <= X1 + 0.05)
+            x, b = C.xw_all[sel], C.back[sel]
+            self.gradient_fill(ax, x, b, col, z)
+            ax.plot(x, b, color=col, lw=2.0, solid_capstyle='round', solid_joinstyle='round', antialiased=True,
+                    zorder=z + 0.5)
+            far = x[(x > 0) & (b >= 0.25)].max()
+            ax.plot([far], [0.25], 'o', ms=7, color=col, mec=st['page'], mew=1.6, zorder=6)
+            ax.annotate(rf'${far:.1f}\,D$', (far, 0.25), xytext=(0, dy), textcoords='offset points', ha='center',
+                        va='bottom' if dy > 0 else 'top', fontsize=fs - 0.5, color=col, fontfamily=TYPE['strong'], zorder=6)
+            C.chart_end = b[-1]
+        ax.text(3.05, 0.47, 'simple fluid', ha='left', va='bottom', fontsize=fs + 0.5, color=st['newt'],
+                fontfamily=TYPE['strong'])
+        ax.text(3.68, 0.035, 'shear-thinning', ha='left', va='bottom', fontsize=fs + 0.5, color=st['carr'],
+                fontfamily=TYPE['strong'])
+
+    @staticmethod
+    def gradient_fill(ax, x, y, col, z):
+        """Fill under a curve with a vertical fade from the line colour to transparent."""
+        n = 256
+        g = np.zeros((n, 1, 4)); g[..., :3] = to_rgb(col)
+        g[:, 0, 3] = np.linspace(0.0, 0.22, n) ** 1.3
+        im = ax.imshow(g, extent=[x[0], x[-1], 0, max(y.max(), 1e-3)], origin='lower', aspect='auto', zorder=z,
+                       interpolation='bilinear')
+        poly = plt.Polygon(np.r_[np.c_[x, y], [[x[-1], 0], [x[0], 0]]], closed=True, fc='none', ec='none',
+                           transform=ax.transData)
+        ax.add_patch(poly)
+        im.set_clip_path(poly)
 
 
 def header(fig, st, sub):
