@@ -95,9 +95,10 @@ python render.py --data run --smooth run_smooth --video media/grid_convergence.m
 python validation.py --data run --smooth run_smooth --media media      # first-comment figure
 ```
 
-`results/sharp_lid` holds every run summary (with the convergence history) and the velocity and streamfunction fields
-(`.npz`, float32); `results/smooth_lid` the smooth-lid summaries. `render.py --data results/sharp_lid --smooth
-results/smooth_lid` and `validation.py` redraw the video and figure from them.
+`results/sharp_lid` holds every run summary, with the convergence history, and the GCI table; `results/smooth_lid`
+the smooth-lid summaries and GCI table. `validation.py --data results/sharp_lid --smooth results/smooth_lid` redraws
+the first-comment figure from them. The velocity and streamfunction fields (`cavity_N*.npz`, used by `render.py`) are
+not stored; the run commands above regenerate them.
 
 ## Limits
 
