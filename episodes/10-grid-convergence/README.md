@@ -80,7 +80,7 @@ u = 16 x²(1 − x)² U, which falls smoothly to zero at both corners (`--smooth
    0.017 % against a grid error of 9.3 %.
 4. **Reference:** the sequence converges to the spectral value from below; at 384 cells the vortex centre is within
    0.0005 L. For comparison, the second-order finite-difference solutions of Erturk et al. are 0.13 % short at 601 cells.
-5. **Corner singularity:** the smooth-lid runs (results/run_smooth) recover an order above 2.
+5. **Corner singularity:** the smooth-lid runs (results/smooth_lid) recover an order above 2.
 
 ## Run it
 
@@ -95,9 +95,9 @@ python render.py --data run --smooth run_smooth --video media/grid_convergence.m
 python validation.py --data run --smooth run_smooth --media media      # first-comment figure
 ```
 
-`results/run` holds every run summary (with the convergence history) and the velocity and streamfunction fields
-(`.npz`, float32); `results/run_smooth` the smooth-lid summaries. `render.py --data results/run --smooth
-results/run_smooth` and `validation.py` redraw the video and figure from them.
+`results/sharp_lid` holds every run summary (with the convergence history) and the velocity and streamfunction fields
+(`.npz`, float32); `results/smooth_lid` the smooth-lid summaries. `render.py --data results/sharp_lid --smooth
+results/smooth_lid` and `validation.py` redraw the video and figure from them.
 
 ## Limits
 
