@@ -54,10 +54,29 @@ its normal profile: the thin layer next to the wall still reverses whenever the 
 velocity is below 0.003 U, so these are not passing vortices). In a straight channel the exact Womersley solution never
 reverses at the wall at this amplitude (minimum 0.63 μU/D).
 
+### How much depends on the zero-shear viscosity μ0
+
+Added after a reader's question. Three Carreau runs on 96 cells with μ0 halved, as above, and doubled; λ, n and μ∞ are
+unchanged.
+
+| | backward wall shear during ≥ ¼ of the beat | last point with any backward shear | median viscosity in the backflow |
+|---|:--:|:--:|:--:|
+| simple fluid | 0.37 – 4.90 D | end of the domain | μ∞ |
+| μ0 = 0.028 Pa s (halved) | 0.39 – 3.45 D | 6.95 D | 1.5 μ∞ |
+| μ0 = 0.056 Pa s (Cho & Kensey) | 0.41 – 2.63 D | 3.59 D | 2.3 μ∞ |
+| μ0 = 0.112 Pa s (doubled) | 0.45 – 1.86 D | 2.00 D | 4.5 μ∞ |
+
+A factor of 2 in μ0 moves the end of the zone by about 30 %. The shear-thinning model shortens the zone in every case,
+but by how much depends on μ0: the simple fluid's zone reaches 1.4, 1.9 and 2.6 times as far. The plateau itself is
+rarely reached: at the Cho & Kensey value only 0.6 % of the backward-flowing region (by area and time, 128 cells) is
+above 15 μ∞. At any given shear rate the extra viscosity μ − μ∞ is proportional to μ0 − μ∞, so μ0 matters well before
+the plateau.
+
 ## Why it matters
 
 - Where a model predicts low, back-and-forth wall shear is where it predicts disease risk. In this case the
-  constant-viscosity model stretches that zone nearly twice as far downstream.
+  constant-viscosity model stretches that zone nearly twice as far downstream (1.4 to 2.6 times for μ0 halved or
+  doubled).
 - The choice of blood model has a visible effect at artery scale, not only in small vessels. Cho & Kensey (1991) also
   found higher wall shear with non-Newtonian blood in regions of recirculation.
 
@@ -114,13 +133,17 @@ python sten_lbm.py womersley --grids 32 64 --cycles 10 --out run                
 python sten_lbm.py step --grids 128 --out run                                            # check 4 (about 25 min)
 for N in 64 96 128; do python sten_lbm.py pulse --N $N --out run; done                   # 3, 9, 23 min
 python sten_lbm.py pulse --N 128 --carreau --out run                                     # 25 min
+for c in "0.028 half" "0.056 ref" "0.112 double"; do set -- $c                           # effect of mu_0, 9 min each
+  python sten_lbm.py pulse --N 96 --carreau --mu0 $1 --tag _mu0$2 --out run; done
+python mu0_test.py --run run --out run/mu0_summary.json                                  # needs the 96-cell runs above
 python render.py --data run --media media --style ember                                  # video and cover
 python validation.py --run run --media media                                             # first-comment figure
 ```
 
 `results/` holds the summaries of all runs, including `wall_summary.json` (share of the beat with backward wall shear
-and beat-averaged wall shear along the lower wall, every run); `validation.py --run results` redraws the figure from
-it. The frame files (`pulse_*.npz`, 18–73 MB each) are not stored; regenerate them with the commands above.
+and beat-averaged wall shear along the lower wall, every run of the grid study) and `mu0_summary.json` (the μ0 table);
+`validation.py --run results` redraws the figure from `wall_summary.json`. The frame files (`pulse_*.npz`, 18–73 MB
+each) are not stored; regenerate them with the commands above.
 
 ## Limits
 
@@ -128,7 +151,8 @@ it. The frame files (`pulse_*.npz`, 18–73 MB each) are not stored; regenerate 
   speeds a 3D jet behind a severe narrowing can become unstable.
 - A smooth sine-shaped inflow, not a measured heartbeat; rigid walls; one narrowing (50 %) at one Reynolds number.
 - The Carreau model describes the steady shear-thinning of blood; it leaves out the time it takes red-cell aggregates
-  to form and break up, and the yield stress.
+  to form and break up, and the yield stress. The length of the backward-shear zone is sensitive to μ0 (table above);
+  λ and n were not varied.
 - The separated-flow benchmark (check 4) is matched on two of three points; see above.
 
 ## References

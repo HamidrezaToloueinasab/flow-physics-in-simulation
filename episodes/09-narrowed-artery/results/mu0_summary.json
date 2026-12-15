@@ -1,0 +1,42 @@
+[
+ {
+  "run": "newtonian_N96",
+  "mu0_Pa_s": null,
+  "quarter_beat_from_D": 0.367,
+  "quarter_beat_to_D": 4.902,
+  "last_backward_point_D": 24.97,
+  "median_viscosity_ratio_backflow": 1.0
+ },
+ {
+  "run": "carreau_N96_mu0half",
+  "mu0_Pa_s": 0.028,
+  "quarter_beat_from_D": 0.389,
+  "quarter_beat_to_D": 3.448,
+  "last_backward_point_D": 6.95,
+  "median_viscosity_ratio_backflow": 1.54
+ },
+ {
+  "run": "carreau_N96_mu0ref",
+  "mu0_Pa_s": 0.056,
+  "quarter_beat_from_D": 0.408,
+  "quarter_beat_to_D": 2.631,
+  "last_backward_point_D": 3.59,
+  "median_viscosity_ratio_backflow": 2.29
+ },
+ {
+  "run": "carreau_N96_mu0double",
+  "mu0_Pa_s": 0.112,
+  "quarter_beat_from_D": 0.445,
+  "quarter_beat_to_D": 1.858,
+  "last_backward_point_D": 2.0,
+  "median_viscosity_ratio_backflow": 4.52
+ },
+ {
+  "run": "carreau_N128",
+  "mu0_Pa_s": 0.056,
+  "quarter_beat_from_D": 0.402,
+  "quarter_beat_to_D": 2.631,
+  "last_backward_point_D": 3.59,
+  "median_viscosity_ratio_backflow": 2.28
+ }
+]

@@ -432,13 +432,13 @@ def run_pulse(a, out):
     nx = int((a.up + 1.0 + a.down) * D)
     U_phys = a.Re * MUINF / RHO_BLOOD / a.D_mm * 1e3
     Cu = LAM_C * U_phys / (a.D_mm * 1e-3) if a.carreau else 0.0
-    F = Flow(nx, ny, nu, a.U, Cu=Cu, s=a.s, xc=xc, L0=L0, sponge=3 * ny)
+    F = Flow(nx, ny, nu, a.U, Cu=Cu, m0=a.mu0 / MUINF, s=a.s, xc=xc, L0=L0, sponge=3 * ny)
     lo_fun = lambda xx: wall_lo(xx, ny, a.s, xc, L0)
     y = np.arange(ny) + 0.5
     xw = np.arange(int(xc - 2 * D), nx - 1)                   # wall columns for shear stress
     x0, x1 = int(xc - 3 * D), int(xc + a.crop * D)
     xm = int(xc + a.crop * D)                                 # flux monitor, upstream of the absorbing layer
-    tag = f"{'carreau' if a.carreau else 'newtonian'}_N{ny}"
+    tag = f"{'carreau' if a.carreau else 'newtonian'}_N{ny}{a.tag}"
     t0 = time.time(); series = []; frames = dict(ux=[], uy=[], nu=[], wss=[], t=[])
     nfr = a.frames
     for beat in range(a.beats):
@@ -476,7 +476,7 @@ def run_pulse(a, out):
     tb = S_[:, 0]
     lastb = (tb >= a.beats - 1) & (tb < a.beats)
     prevb = (tb >= a.beats - 2) & (tb < a.beats - 1)
-    r = dict(N=ny, Re=a.Re, alpha=a.alpha, A=a.A, s=a.s, carreau=a.carreau, Cu=Cu, U_phys=U_phys, D_mm=a.D_mm,
+    r = dict(N=ny, Re=a.Re, alpha=a.alpha, A=a.A, s=a.s, carreau=a.carreau, Cu=Cu, mu0=a.mu0 if a.carreau else None, U_phys=U_phys, D_mm=a.D_mm,
              nu=nu, period_steps=T, beats=a.beats, seconds=time.time() - t0,
              mass_downstream_over_inlet_lastbeat=float(np.mean(S_[lastb, 2]) / np.mean(S_[lastb, 1])),
              wss_max_last=float(np.max(S_[lastb, 7])), wss_max_prev=float(np.max(S_[prevb, 7])),
@@ -518,6 +518,8 @@ def main():
     c.add_argument('--alpha', type=float, default=3.76, help='Womersley number (D/2) sqrt(w / nu_inf)')
     c.add_argument('--s', type=float, default=0.5, help='narrowing: fraction of the width closed at the throat')
     c.add_argument('--carreau', action='store_true')
+    c.add_argument('--mu0', type=float, default=MU0, help='zero-shear viscosity of the Carreau model, Pa s')
+    c.add_argument('--tag', default='', help='added to the output file names')
     c.add_argument('--D_mm', type=float, default=5.0)
     c.add_argument('--up', type=float, default=8.0); c.add_argument('--down', type=float, default=25.0)
     c.add_argument('--crop', type=float, default=15.0)
