@@ -36,9 +36,9 @@ and a write-up that compares the numbers with published experiments and benchmar
 | 08 | **Why does flow speed up melting?** A block of wax-like material heated from the side: conduction only vs buoyant flow in the melt (Ra = 10⁶, Pr = 50, Ste = 0.1) | Total-enthalpy thermal lattice Boltzmann (D2Q9 + D2Q5, TRT) with phase change, Python + Numba | 1D front against Neumann at first order (error 3e-5 at 400 cells); half melted 2.8× sooner with flow; 192² vs 256² within 1 % | [`episodes/08-melting-wax`](episodes/08-melting-wax) |
 | 09 | **What happens behind a narrowing?** Pulsing flow through a 2D vessel narrowed by half: recirculation and backward wall shear, blood as a simple fluid vs shear-thinning (Carreau) blood | Lattice Boltzmann (D2Q9, TRT) with curved walls and local viscosity, Python + Numba | Womersley flow to 2.4e-4 of peak speed; second order in steady channels; throat wall shear GCI 0.3 % | [`episodes/09-narrowed-artery`](episodes/09-narrowed-artery) |
 | 10 | **Is your mesh fine enough?** Lid-driven square cavity at Re = 1000 on six meshes (64 to 384 cells), with the grid convergence index for every set of three, against the spectral answer of Botella & Peyret | Lattice Boltzmann (D2Q9, TRT), Python + Numba | GCI band holds the exact answer in 3 of 4 sets; measured order 1.2–1.5 from the lid corners (2.4–2.6 with a smooth lid); 384 cells 1.16 % short, extrapolation 0.13 % | [`episodes/10-grid-convergence`](episodes/10-grid-convergence) |
+| 11 | **Nanofluids: anomalous or arranged?** The same particles, 60 times more conductive than the fluid, dispersed, clustered and in chains, against Maxwell's formula, the Hashin–Shtrikman bounds and the 2009 benchmark exercise | Steady conduction, finite volumes with sub-cell face conductivities, Python | Square array within 0.6 % of the exact multipole solution; at 10 % particles +22 % dispersed (Maxwell +21 %), +35 % clustered, +94 % in chains, all inside the bounds | [`episodes/11-nanofluid-conductivity`](episodes/11-nanofluid-conductivity) |
 
-New episodes are added as the series continues. Topics in preparation include lid-driven cavity flow,
-microchannel heat sinks with nanofluids and blood flow through a narrowed artery.
+New episodes are added as the series continues. Topics in preparation include microchannel heat sinks with nanofluids.
 
 ## Quick start
 
@@ -65,7 +65,10 @@ flow-physics-in-simulation/
 │   ├── 05-kelvin-helmholtz/
 │   ├── 06-peristaltic-pumping/
 │   ├── 07-numerical-diffusion/
-│   └── 08-melting-wax/
+│   ├── 08-melting-wax/
+│   ├── 09-narrowed-artery/
+│   ├── 10-grid-convergence/
+│   └── 11-nanofluid-conductivity/
 ├── style/                     shared figure style: colours, typography (bundled OFL fonts) and the HT logo
 ├── requirements.txt
 ├── CITATION.cff
