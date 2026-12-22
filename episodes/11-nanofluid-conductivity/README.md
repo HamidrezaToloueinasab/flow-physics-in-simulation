@@ -24,8 +24,8 @@ Hashin–Shtrikman bounds.
 - **Lines:** contours of the heat function H (∂H/∂y = q_x, ∂H/∂x = −q_y), so they follow the heat flux, with equal heat
   between neighbouring lines.
 - **Motion:** the dispersed and clustered cells stay fixed; in the third cell the particles of the dispersed arrangement
-  drift into the chain arrangement. Each of the 61 steps is its own steady solution (`conduct.py morph`); the video
-  blends the rendered images between steps. As the chain series appears, the chart reaches the cover.
+  drift into the chain arrangement. Each of the 210 video frames of this motion is its own steady solution
+  (`conduct.py morph`). As the chain series appears, the chart reaches the cover.
 - **Chart:** gain in conductivity over the fluid against the share of the area, mean and spread of five arrangements;
   dashed: the 2D Maxwell formula.
 - **Type:** labels in Jost, notes in Fraunces Text italic, equations and numbers in Computer Modern.
@@ -115,7 +115,7 @@ fractions.
 python conduct.py check --out run                       # checks 1-4, under a minute
 python conduct.py suspensions --workers 12 --out run    # 45 cases, about 3 min on 12 processes (largest 95 s)
 python conduct.py fields --out run                      # fields for the cover
-python conduct.py morph --workers 12 --out run          # 61 video steps, about 20 s on 12 processes
+python conduct.py morph --frames 210 --eased --workers 16 --out run   # one solution per video frame, about 50 s
 python conduct.py contact --out run                     # touching chains and small gaps, two grids, about 1 min
 python render.py --data run --layout A --out media/cover.png
 python video.py --data run --out media/video.mp4

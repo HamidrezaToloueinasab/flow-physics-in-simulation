@@ -31,6 +31,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from conduct import maxwell_2d, hs_upper_2d           # noqa: E402
 
 L = 0.06
+DPI = 200                                             # 10.8 in: 2160 x 2160 pixels
 _FB = FONT['sans'][1:]
 TYPE = dict(label=['Jost Medium'] + _FB, strong=['Jost SemiBold'] + _FB, note=['Fraunces Text Italic'] + _FB)
 TITLE = ('Nanofluids: anomalous ', 'or arranged?')
@@ -367,11 +368,11 @@ def main():
     plt.rcParams.update({'mathtext.fontset': 'cm'})
     Fs = [Field(a.data, k) for k in KINDS]
     S = susp_stats(a.data)
-    fig = plt.figure(figsize=(10.8, 10.8), dpi=100, facecolor=ST['page'])
+    fig = plt.figure(figsize=(10.8, 10.8), dpi=DPI, facecolor=ST['page'])
     dict(A=layout_A, B=layout_B, C=layout_C, D=layout_D)[a.layout](fig, Fs, S)
     footer(fig)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(a.out, facecolor=ST['page'])
+    fig.savefig(a.out, dpi=DPI, facecolor=ST['page'])
     print('saved', a.out)
 
 

@@ -293,7 +293,7 @@ def field_of(P, r, N, ratio):
                 occ=occ.astype(np.float32), H=H.astype(np.float64), centres=P, r=r, keff=ke), info
 
 
-def morph_path(P0, P1, r, nframes):
+def morph_path(P0, P1, r, nframes, eased=False):
     """In-between arrangements from P0 to P1 for the video. Each particle is paired with one target (minimum total
     periodic travel), moves along the shortest periodic path with an ease-in-out, and overlapping pairs are pushed
     apart so that the particle area stays the same in every frame. The gap kept between neighbours closes
@@ -304,7 +304,10 @@ def morph_path(P0, P1, r, nframes):
     _, j = linear_sum_assignment((d ** 2).sum(-1))
     D = d[np.arange(len(P0)), j]
     frames = []
-    for t in np.linspace(0.0, 1.0, nframes):
+    ts = np.linspace(0.0, 1.0, nframes)
+    if eased:                                             # slow start and end: one solution per video frame
+        ts = ts * ts * (3 - 2 * ts)
+    for t in ts:
         e = t * t * (3 - 2 * t)
         P = (P0 + e * D) % 1.0
         if 0.0 < t < 1.0:
@@ -334,7 +337,7 @@ def run_morph(a, out):
     r = np.sqrt(a.f / (a.n * pi))
     N = int(round(a.cpd / (2 * r)))
     P0 = arrangement('dispersed', a.n, r, a.seed); P1 = arrangement('chains', a.n, r, a.seed)
-    path = morph_path(P0, P1, r, a.frames)
+    path = morph_path(P0, P1, r, a.frames, a.eased)
     (out / 'morph').mkdir(exist_ok=True)
     jobs = [(i, e, P, r, N, a.ratio, str(out / 'morph')) for i, (e, P) in enumerate(path)]
     rows = []
@@ -423,7 +426,7 @@ def main():
     c.add_argument('--gaps', type=float, nargs='+', default=[0.0, 0.01, 0.02])
     c.add_argument('--cpd', type=int, nargs='+', default=[24, 48])
     c.add_argument('--out', default='run')
-    c = sub.add_parser('morph')
+    c = sub.add_parser('morph'); c.add_argument('--eased', action='store_true', help='slow start and end, one solution per video frame')
     c.add_argument('--f', type=float, default=0.10)
     c.add_argument('--n', type=int, default=30)
     c.add_argument('--ratio', type=float, default=60.0)

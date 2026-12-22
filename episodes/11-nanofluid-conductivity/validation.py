@@ -49,7 +49,7 @@ def main():
     inp = json.load(open(Path(a.data) / 'inpbe_maxwell.json'))
     gap = json.load(open(Path(a.data) / 'contact_gap.json'))
 
-    fig = plt.figure(figsize=(10.8, 10.8), dpi=100, facecolor=ST['page'])
+    fig = plt.figure(figsize=(10.8, 10.8), dpi=200, facecolor=ST['page'])
     R.header(fig, sub='How far the numbers can be trusted.')
     R.footer(fig)
 
@@ -129,7 +129,7 @@ def main():
     for s in lines:
         fig.text(x0, yy, s, fontsize=12, color=ST['text'], fontfamily=R.TYPE['note'], va='top', linespacing=1.3)
         yy -= 0.033 + 0.022 * s.count('\n')
-    fig.savefig(a.out, facecolor=ST['page'])
+    fig.savefig(a.out, dpi=200, facecolor=ST['page'])
     print('saved', a.out)
 
 
