@@ -1,0 +1,22 @@
+grid study at 0.7937
+  R  8  power 18.3438  dissipation/power 0.9913  flow in 0.99617 out 0.98269
+  R 12  power 18.4009  dissipation/power 0.9889  flow in 0.99791 out 0.99350
+  R 16  power 18.3843  dissipation/power 1.0120  flow in 0.99896 out 0.99699
+  R 24  power 18.4018  dissipation/power 0.9982  flow in 0.99945 out 0.99871
+  R 32  power 18.4059  dissipation/power 0.9976  flow in 0.99968 out 0.99935
+  last change 0.022 %
+branch sizes, finest grid of each
+  ratio 0.6000 R 32  power  44.794  blood  25.378  cost  70.172 (+28.2 %)  diss/power 0.9966  flow out/in 0.99908  daughter/parent shear 2.3140 (theory 2.3148)  gradient/theory 1.0000
+  ratio 0.7000 R 32  power  26.808  blood  30.667  cost  57.475 (+5.0 %)  diss/power 0.9954  flow out/in 0.99943  daughter/parent shear 1.4576 (theory 1.4577)  gradient/theory 1.0001
+  ratio 0.7500 R 24  power  21.680  blood  33.601  cost  55.282 (+1.0 %)  diss/power 1.0008  flow out/in 0.99918  daughter/parent shear 1.1842 (theory 1.1852)  gradient/theory 0.9997
+  ratio 0.7937 R 32  power  18.406  blood  36.320  cost  54.725 (+0.0 %)  diss/power 0.9976  flow out/in 0.99967  daughter/parent shear 1.0000 (theory 1.0000)  gradient/theory 1.0001
+  ratio 0.8500 R 24  power  15.305  blood  40.044  cost  55.349 (+1.1 %)  diss/power 0.9953  flow out/in 0.99960  daughter/parent shear 0.8137 (theory 0.8142)  gradient/theory 1.0000
+  ratio 0.9000 R 24  power  13.290  blood  43.550  cost  56.840 (+3.9 %)  diss/power 0.9970  flow out/in 0.99967  daughter/parent shear 0.6856 (theory 0.6859)  gradient/theory 1.0002
+  ratio 1.0000 R 24  power  10.587  blood  51.134  cost  61.722 (+12.8 %)  diss/power 0.9973  flow out/in 0.99992  daughter/parent shear 0.4998 (theory 0.5000)  gradient/theory 1.0000
+lowest cost, whole junction: 0.7960
+   without 0.700: 0.7958
+   without 0.750: 0.7954
+   without 0.794: 0.7959
+   without 0.850: 0.7972
+   without 0.900: 0.7965
+lowest cost, straight daughters only (measured gradient): 0.7936

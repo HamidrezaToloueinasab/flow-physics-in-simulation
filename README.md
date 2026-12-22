@@ -37,6 +37,7 @@ and a write-up that compares the numbers with published experiments and benchmar
 | 09 | **What happens behind a narrowing?** Pulsing flow through a 2D vessel narrowed by half: recirculation and backward wall shear, blood as a simple fluid vs shear-thinning (Carreau) blood | Lattice Boltzmann (D2Q9, TRT) with curved walls and local viscosity, Python + Numba | Womersley flow to 2.4e-4 of peak speed; second order in steady channels; throat wall shear GCI 0.3 % | [`episodes/09-narrowed-artery`](episodes/09-narrowed-artery) |
 | 10 | **Is your mesh fine enough?** Lid-driven square cavity at Re = 1000 on six meshes (64 to 384 cells), with the grid convergence index for every set of three, against the spectral answer of Botella & Peyret | Lattice Boltzmann (D2Q9, TRT), Python + Numba | GCI band holds the exact answer in 3 of 4 sets; measured order 1.2–1.5 from the lid corners (2.4–2.6 with a smooth lid); 384 cells 1.16 % short, extrapolation 0.13 % | [`episodes/10-grid-convergence`](episodes/10-grid-convergence) |
 | 11 | **Nanofluids: anomalous or arranged?** The same particles, 60 times more conductive than the fluid, dispersed, clustered and in chains, against Maxwell's formula, the Hashin–Shtrikman bounds and the 2009 benchmark exercise | Steady conduction, finite volumes with sub-cell face conductivities, Python | Square array within 0.6 % of the exact multipole solution; at 10 % particles +22 % dispersed (Maxwell +21 %), +35 % clustered, +94 % in chains, all inside the bounds | [`episodes/11-nanofluid-conductivity`](episodes/11-nanofluid-conductivity) |
+| 12 | **Why do arteries branch the way they do?** Flow through a 3D Y-junction with seven branch sizes, from too narrow to too wide, and the energy cost of each against Murray's law | 3D lattice Boltzmann (D3Q19, TRT) with curved walls, Python + Numba | Lowest cost at a branch/parent radius of 0.796 (Murray 0.794); wall shear within 0.1 % of theory; straight pipe within 0.03 % of Poiseuille | [`episodes/12-branching-arteries`](episodes/12-branching-arteries) |
 
 New episodes are added as the series continues. Topics in preparation include microchannel heat sinks with nanofluids.
 
@@ -68,7 +69,8 @@ flow-physics-in-simulation/
 │   ├── 08-melting-wax/
 │   ├── 09-narrowed-artery/
 │   ├── 10-grid-convergence/
-│   └── 11-nanofluid-conductivity/
+│   ├── 11-nanofluid-conductivity/
+│   └── 12-branching-arteries/
 ├── style/                     shared figure style: colours, typography (bundled OFL fonts) and the HT logo
 ├── requirements.txt
 ├── CITATION.cff
